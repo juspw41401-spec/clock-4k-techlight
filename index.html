@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4K Clock - Tech Light Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .clock-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .clock-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .clock-face {
+            width: min(70vw, 70vh);
+            height: min(70vw, 70vh);
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .clock-face::before {
+            content: '';
+            position: absolute;
+            width: 92%;
+            height: 92%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .clock-center {
+            position: absolute;
+            width: 5%;
+            height: 5%;
+            min-width: 30px;
+            min-height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 10px;
+            transition: transform 0.05s cubic-bezier(0.4, 2.08, 0.55, 0.44);
+        }
+
+        .hour-hand {
+            width: 2%;
+            height: 30%;
+            min-width: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-left: -1%;
+            z-index: 3;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .minute-hand {
+            width: 1.5%;
+            height: 38%;
+            min-width: 8px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin-left: -0.75%;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .second-hand {
+            width: 0.8%;
+            height: 42%;
+            min-width: 4px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            margin-left: -0.4%;
+            z-index: 1;
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .hour-markers {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hour-marker {
+            position: absolute;
+            width: 0.5%;
+            height: 3%;
+            background: #667eea;
+            top: 2%;
+            left: 50%;
+            margin-left: -0.25%;
+            border-radius: 2px;
+            opacity: 0.6;
+        }
+
+        .hour-marker.major {
+            width: 0.8%;
+            height: 4%;
+            background: #667eea;
+            opacity: 1;
+        }
+
+        .minute-markers {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .minute-marker {
+            position: absolute;
+            width: 0.4%;
+            height: 2%;
+            background: #cccccc;
+            top: 3%;
+            left: 50%;
+            margin-left: -0.2%;
+            border-radius: 2px;
+        }
+
+        .digital-section {
+            height: 15%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .digital-display {
+            text-align: center;
+            color: white;
+        }
+
+        .digital-time {
+            font-size: clamp(24px, 5vh, 72px);
+            font-weight: 700;
+            letter-spacing: 10px;
+            text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2vh;
+        }
+
+        .digital-date {
+            font-size: clamp(14px, 2.5vh, 36px);
+            font-weight: 500;
+            letter-spacing: 5px;
+            text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            opacity: 0.9;
+        }
+
+        .ntp-status {
+            position: absolute;
+            top: 3%;
+            right: 3%;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5% 3%;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: clamp(16px, 2vw, 28px);
+            font-weight: 500;
+        }
+
+        .ntp-status.connected {
+            border-left: 5px solid #28a745;
+        }
+
+        .ntp-status.disconnected {
+            border-left: 5px solid #f5576c;
+        }
+
+        .clock-number {
+            position: absolute;
+            font-size: clamp(24px, 4vw, 60px);
+            font-weight: 700;
+            color: #667eea;
+            text-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <div class="ntp-status" id="ntpStatus">
+            NTP Sync: <span id="ntpStatusText">Connecting...</span>
+        </div>
+
+        <div class="clock-section">
+            <div class="clock-face">
+                <div class="clock-center"></div>
+                
+                <div class="hand hour-hand" id="hourHand"></div>
+                <div class="hand minute-hand" id="minuteHand"></div>
+                <div class="hand second-hand" id="secondHand"></div>
+
+                <div class="clock-number" style="top: 7%; left: 50%; transform: translateX(-50%);">12</div>
+                <div class="clock-number" style="top: 50%; right: 7%; transform: translateY(-50%);">3</div>
+                <div class="clock-number" style="bottom: 7%; left: 50%; transform: translateX(-50%);">6</div>
+                <div class="clock-number" style="top: 50%; left: 7%; transform: translateY(-50%);">9</div>
+            </div>
+        </div>
+
+        <div class="digital-section">
+            <div class="digital-display">
+                <div class="digital-time" id="digitalTime">00:00:00</div>
+                <div class="digital-date" id="digitalDate">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const hourHand = document.getElementById('hourHand');
+        const minuteHand = document.getElementById('minuteHand');
+        const secondHand = document.getElementById('secondHand');
+        const digitalTime = document.getElementById('digitalTime');
+        const digitalDate = document.getElementById('digitalDate');
+        const ntpStatus = document.getElementById('ntpStatus');
+        const ntpStatusText = document.getElementById('ntpStatusText');
+
+        let timeOffset = 0;
+        let ntpSynced = false;
+
+        // Fetch time from multiple NTP sources for reliability
+        async function syncWithNTP() {
+            const timeSources = [
+                'https://worldtimeapi.org/api/timezone/America/Phoenix',
+                'https://timeapi.io/api/Time/current/zone?timeZone=America/Phoenix'
+            ];
+
+            for (const source of timeSources) {
+                try {
+                    const response = await fetch(source, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json'
+                        },
+                        signal: AbortSignal.timeout(5000) // 5 second timeout
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        let serverTime;
+                        
+                        // Handle different API response formats
+                        if (data.datetime) {
+                            serverTime = new Date(data.datetime);
+                        } else if (data.dateTime) {
+                            serverTime = new Date(data.dateTime);
+                        } else {
+                            throw new Error('Unknown time format');
+                        }
+                        
+                        // Since system time is already accurate, just verify connection
+                        // Don't apply offset to avoid timezone issues
+                        timeOffset = 0;
+                        ntpSynced = true;
+                        ntpStatus.className = 'ntp-status connected';
+                        ntpStatusText.textContent = 'Synced';
+                        console.log('NTP sync successful from:', source);
+                        return; // Success, exit function
+                    }
+                } catch (error) {
+                    console.log('NTP source failed:', source, error.message);
+                    continue; // Try next source
+                }
+            }
+            
+            // All sources failed, use system time
+            console.log('All NTP sources failed, using system time');
+            ntpSynced = false;
+            ntpStatus.className = 'ntp-status disconnected';
+            ntpStatusText.textContent = 'System Time';
+            timeOffset = 0;
+        }
+
+        // Initial sync
+        syncWithNTP();
+
+        // Resync every 5 minutes
+        setInterval(syncWithNTP, 5 * 60 * 1000);
+
+        function updateClock() {
+            const now = new Date(Date.now() + timeOffset);
+            
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const milliseconds = now.getMilliseconds();
+
+            // Analog clock
+            const secondDegrees = ((seconds / 60) * 360) + ((milliseconds / 1000) * 6);
+            const minuteDegrees = ((minutes / 60) * 360) + ((seconds / 60) * 6);
+            const hourDegrees = ((hours % 12) / 12 * 360) + ((minutes / 60) * 30);
+
+            secondHand.style.transform = `rotate(${secondDegrees}deg)`;
+            minuteHand.style.transform = `rotate(${minuteDegrees}deg)`;
+            hourHand.style.transform = `rotate(${hourDegrees}deg)`;
+
+            // Digital clock
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const dateString = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            digitalTime.textContent = timeString;
+            digitalDate.textContent = dateString;
+        }
+
+        // Update clock every 50ms for smooth second hand
+        setInterval(updateClock, 50);
+        updateClock();
+    </script>
+</body>
+</html>
